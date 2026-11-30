@@ -20,6 +20,7 @@
 </style>
 </head>
 <body>
+<h1>メニューを選択してください</h1>
 <div class="toolbar">
   <input id="search" type="search" placeholder="Tìm theo mã menu (vd: 047)">
   <select id="sort">
@@ -67,7 +68,7 @@
     d.innerHTML = (m.image
                     ? '<img alt="' + m.image + '" src="' + m.image + '" onerror="this.remove()">'
                     : '') +
-                  '<div class="file">' + (m.image || 'noimage') + '</div>' +
+                  '<div class="file">' + (m.image || 'noimage ' + m.d) + '</div>' +
                   '<div class="saletype">saletype: ' + m.saletype + '</div>';
     d.onclick = function () { openDetail(m); };
     return d;
