@@ -7,7 +7,6 @@
   body { font-family: sans-serif; margin: 0; padding: 12px; background: #fafafa; }
   h1 { font-size: 18px; margin: 0 0 8px; }
   .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .card { border: 3px solid #ddd; border-radius: 8px; background: #fff; padding: 6px; text-align: center; cursor: pointer; }
   .card img { max-width: 100%; max-height: 90px; }
   .card .file { font-size: 13px; word-break: break-all; }
@@ -35,7 +34,7 @@
 <div id="pager" class="pager"></div>
 <script src="menus.js"></script>
 <script>
-  var PAGE_SIZE = 60; // 10 cột x 6 hàng
+  var PAGE_SIZE = 100; // 10 cột x 10 hàng
   var params = new URLSearchParams(location.search);
   var currentPage = 1;
   var query = '';
