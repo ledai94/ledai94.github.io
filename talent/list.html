@@ -57,6 +57,7 @@
   function openDetail(m) {
     // Redirect in the same page (keeps the iframe); parentOrigin is carried over to the detail page.
     var query = new URLSearchParams({ d: m.d, saletype: m.saletype });
+    if (m.seq) query.set('seq', m.seq);
     if (params.get('parentOrigin')) query.set('parentOrigin', params.get('parentOrigin'));
     location.href = 'detail.html?' + query.toString();
   }
