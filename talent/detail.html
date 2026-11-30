@@ -22,15 +22,16 @@
 <script src="menus.js"></script>
 <script>
   var params = new URLSearchParams(location.search);
-  var parentOrigin = params.get('parentOrigin') ||
     (location.ancestorOrigins && location.ancestorOrigins[0]) || '*';
-
-  var menu = MENUS.filter(function (m) {
-    return m.d === params.get('d') && String(m.saletype) === params.get('saletype');
-  })[0];
 
   var backUrl = 'list.html' + (params.get('parentOrigin') ? '?parentOrigin=' + encodeURIComponent(params.get('parentOrigin')) : '');
   document.getElementById('back').href = backUrl;
+
+  var seq = params.get('seq');
+  var menu = MENUS.filter(function (m) {
+    return m.d === params.get('d') && String(m.saletype) === params.get('saletype') &&
+      (seq === null || String(m.seq) === seq);
+  })[0];
 
   if (!menu) {
     document.getElementById('error').textContent = 'Menu not found: d=' + params.get('d') + ', saletype=' + params.get('saletype');
