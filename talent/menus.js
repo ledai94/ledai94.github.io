@@ -1,5 +1,6 @@
 // Danh sách mã menu. Mã được lặp lại (vd: 047 047) sẽ được gán saletype theo thứ tự xuất hiện: 1, 2, ...
-// Ảnh của mỗi menu là <mã>.webp nằm cùng thư mục.
+// Ảnh của mỗi menu là <mã>.webp nằm cùng thư mục, trừ các menu có trong MENU_IMAGES.
+// Mã trong NO_IMAGE_CODES có image = null (không có ảnh).
 var MENU_CODES = [
   '002 003 010 011 013 014 015 016 017 018',
   '019 020 021 022 023 024 025 026 027 028',
@@ -80,10 +81,58 @@ var MENU_CODES = [
   '995 9999 9999'
 ].join(' ').split(' ');
 
+// Các mã không có ảnh (áp dụng cho mọi saletype của mã đó).
+var NO_IMAGE_CODES = [
+  '061', '064', '065', '066', '067', '069', '070', '071', '072', '073', '074', '075', '076', '077', '078', '079', '080', '081', '082', '083', '084', '085', '086', '087', '088', '089', '090', '091', '092', '093', '094', '095', '096', '097', '098', '100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '1100', '111', '112', '113', '114', '115', '116', '119', '1200', '123', '124', '125', '126', '127', '128', '129', '1300', '133', '134', '135', '136', '140', '141', '175', '176', '2000', '9999', '343', '047', '048', '050', '051', '052', '053', '055', '056', '057', '058', '059', '120', '130', '142', '7000', '061', '946', '947', '948', '1211', '1212', '1213', '1214'
+];
+
+// Tên ảnh thật theo "mã/saletype". Menu không có trong bảng sẽ dùng <mã>.webp.
+var MENU_IMAGES = {
+  '2600/1': 'side.webp',
+  '2700/1': 'rice.webp',
+  '2500/1': 'okosama.webp',
+  '2200/1': 'lunch.webp',
+  '2400/1': 'grand2.webp',
+  '2300/1': 'grand1.webp',
+  '2800/1': 'dessert.webp',
+  '146/1': 'ZenSmallRice.webp',
+  '099/1': 'Yugioh2.webp',
+  '2900/1': 'Umamusume.webp',
+  '2960/1': 'Umamusume.webp',
+  '2910/1': 'Tookosama.webp',
+  '2900/2': 'TOtutumi.webp',
+  '143/1': 'SunnySideUpEgg.webp',
+  '406/1': 'SaladSet_Taco.webp',
+  '404/1': 'SaladSet_Green.webp',
+  '407/1': 'SaladSet_Fruit.webp',
+  '405/1': 'SaladSet_Caesar.webp',
+  '5981/1': 'SPCHOCOLAT.webp',
+  '1230/1': 'RecommendTop_Strawberry22.webp',
+  '1210/1': 'RecommendTop_Strawberry22.webp',
+  '2120/1': 'RecommendTop_02.png',
+  '2100/1': 'RecommendTop_01.png',
+  '144/1': 'RawEgg.webp',
+  '2220/1': 'PremiumMorning_02.jpg',
+  '2210/1': 'PremiumMorning_01.jpg',
+  '145/1': 'Natto.webp',
+  '1144/1': 'CrewRequest_01_04.png',
+  '1143/1': 'CrewRequest_01_03.png',
+  '1142/1': 'CrewRequest_01_02.png',
+  '1141/1': 'CrewRequest_01_01.png',
+  '1130/1': 'CrewRequestIcon_03.png',
+  '1120/1': 'CrewRequestIcon_02.png',
+  '1140/1': 'CrewRequestIcon_01.png'
+};
+
 var MENUS = (function () {
   var seen = {};
   return MENU_CODES.map(function (code) {
     seen[code] = (seen[code] || 0) + 1;
-    return { d: code, saletype: seen[code], image: code + '.webp' };
+    var key = code + '/' + seen[code];
+    var image = null;
+    if (NO_IMAGE_CODES.indexOf(code) === -1) {
+      image = MENU_IMAGES[key] || code + '.webp';
+    }
+    return { d: code, saletype: seen[code], image: image };
   });
 })();
