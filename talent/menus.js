@@ -771,11 +771,20 @@ var MENU_ROWS = [
 
 // Mã + saletype -> object. Cặp trùng được đánh số seq (1, 2...) theo thứ tự xuất hiện trong MENU_ROWS.
 var MENUS = (function () {
-  var total = {}, seen = {};
-  MENU_ROWS.forEach(function (r) { var k = r[0] + '/' + r[1]; total[k] = (total[k] || 0) + 1; });
+  var total = {}, seen = {}, imgCodes = {};
+  MENU_ROWS.forEach(function (r) {
+    var k = r[0] + '/' + r[1];
+    total[k] = (total[k] || 0) + 1;
+    if (r[2]) (imgCodes[r[2]] = imgCodes[r[2]] || []).push(r[0]);
+  });
   return MENU_ROWS.map(function (r) {
     var k = r[0] + '/' + r[1];
     seen[k] = (seen[k] || 0) + 1;
-    return { d: r[0], saletype: r[1], image: r[2] || null, seq: total[k] > 1 ? seen[k] : null };
+    return {
+      d: r[0], saletype: r[1], image: r[2] || null, seq: total[k] > 1 ? seen[k] : null,
+      // mã các menu khác dùng chung ảnh này
+      duplicateOf: r[2] ? imgCodes[r[2]].filter(function (c, i, a) { return c !== r[0] && a.indexOf(c) === i; }) : [],
+      duplicate: !!r[2] && imgCodes[r[2]].length > 1
+    };
   });
 })();
