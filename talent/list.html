@@ -6,11 +6,12 @@
 <style>
   body { font-family: sans-serif; margin: 0; padding: 12px; background: #fafafa; }
   h1 { font-size: 18px; margin: 0 0 8px; }
-  .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
-  .card { border: 3px solid #ddd; border-radius: 8px; background: #fff; padding: 6px; text-align: center; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px 10px; }
+  .card { border: 3px solid #ddd; border-radius: 8px; background: #fff; padding: 2px 6px; text-align: center; cursor: pointer; }
   .card img { max-width: 100%; max-height: 90px; }
   .card .file { font-size: 13px; word-break: break-all; }
-  .card .saletype { font-size: 12px; color: #666; }
+  .card .saletype, .card .dup { font-size: 12px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .dup { color: #c0392b; }
   .pager { margin: 14px 0; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
   .pager button { padding: 6px 14px; font-size: 14px; }
   .pager input { width: 60px; padding: 5px; font-size: 14px; text-align: center; }
@@ -26,6 +27,8 @@
     <option value="asc">Sắp xếp: mã tăng dần</option>
     <option value="desc">Sắp xếp: mã giảm dần</option>
   </select>
+  <label><input type="checkbox" id="hideNoImage" checked> Loại bỏ menu không có ảnh</label>
+  <label><input type="checkbox" id="hideDuplicate" checked> Loại bỏ menu trùng ảnh</label>
   <span id="count"></span>
 </div>
 <div id="grid" class="grid"></div>
@@ -42,6 +45,8 @@
 
   function applyFilterAndSort() {
     visibleMenus = MENUS.filter(function (m) {
+      if (document.getElementById('hideNoImage').checked && !m.image) return false;
+      if (document.getElementById('hideDuplicate').checked && m.duplicate) return false;
       return query === '' || m.d.indexOf(query) !== -1;
     });
     var dir = sortOrder === 'desc' ? -1 : 1;
@@ -69,7 +74,10 @@
                     ? '<img alt="' + m.image + '" src="' + m.image + '" onerror="this.remove()">'
                     : '') +
                   '<div class="file">' + (m.image || 'noimage ' + m.d) + '</div>' +
-                  '<div class="saletype">saletype: ' + m.saletype + '</div>';
+                  '<div class="saletype                  ">                  saletype: ' + m.saletype + '</div>' +
+                                    (m.duplicate
+                                      ? '<div class="dup" title="' + m.duplicateOf.join(', ') + '">d-' + m.duplicateOf.join(', ') + '</div>'
+                                      : '');
     d.onclick = function () { openDetail(m); };
     return d;
   }
@@ -135,6 +143,14 @@
     currentPage = 1;
     renderPage();
   };
+
+  ['hideNoImage', 'hideDuplicate'].forEach(function (id) {
+    document.getElementById(id).onchange = function () {
+      applyFilterAndSort();
+      currentPage = 1;
+      renderPage();
+    };
+  });
 
   applyFilterAndSort();
   renderPage();
