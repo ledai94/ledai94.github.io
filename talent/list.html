@@ -2,158 +2,59 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>Menu list</title>
+<title>Menu detail</title>
 <style>
-  body { font-family: sans-serif; margin: 0; padding: 12px; background: #fafafa; }
-  h1 { font-size: 18px; margin: 0 0 8px; }
-  .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px 10px; }
-  .card { border: 3px solid #ddd; border-radius: 8px; background: #fff; padding: 2px 6px; text-align: center; cursor: pointer; }
-  .card img { max-width: 100%; max-height: 90px; }
-  .card .file { font-size: 13px; word-break: break-all; }
-  .card .saletype, .card .dup { font-size: 12px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card .dup { color: #c0392b; }
-  .pager { margin: 0 0 0 auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .pager button { padding: 4px 10px; font-size: 14px; }
-  .pager input { width: 60px; padding: 5px; font-size: 14px; text-align: center; }
-  .toolbar { margin: 8px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .toolbar input, .toolbar select { padding: 6px; font-size: 14px; }
-  .empty { color: #666; text-align: center; margin: 24px 0; }
+  body { font-family: sans-serif; margin: 0; padding: 12px; background: #fafafa; text-align: center; }
+  img { max-width: 100%; max-height: 300px; }
+  p { margin: 6px 0; color: #333; }
+  .err { color: #e60012; }
+  button { padding: 10px 24px; font-size: 16px; margin-top: 12px; }
 </style>
 </head>
 <body>
-<div class="toolbar">
-  <input id="search" type="search" placeholder="Tìm theo mã menu (vd: 047)">
-  <select id="sort">
-    <option value="asc">Sắp xếp: mã tăng dần</option>
-    <option value="desc">Sắp xếp: mã giảm dần</option>
-  </select>
-  <label><input type="checkbox" id="hideNoImage" checked> Loại bỏ menu không có ảnh</label>
-  <label><input type="checkbox" id="hideDuplicate" checked> Loại bỏ menu trùng ảnh</label>
-  <span id="count"></span>
-  <div id="pager" class="pager"></div>
-</div>
-<div id="grid" class="grid"></div>
-<div id="empty" class="empty" hidden>Không tìm thấy menu nào.</div>
+<h1 id="title">Menu</h1>
+<img id="img" alt="">
+<p id="imageName"></p>
+<p id="saletype"></p>
+<p id="error" class="err" hidden></p>
+<div><button id="submitBtn" type="button">Submit</button></div>
+<div><a id="back" href="list.html">&larr; Back</a></div>
 <script src="menus.js"></script>
 <script>
-  var PAGE_SIZE = 100; // 10 cột x 10 hàng
   var params = new URLSearchParams(location.search);
-  var currentPage = 1;
-  var query = '';
-  var sortOrder = 'asc';
-  var visibleMenus = [];
+  var parentOrigin = params.get('parentOrigin') ||
+    (location.ancestorOrigins && location.ancestorOrigins[0]) || '*';
 
-  function applyFilterAndSort() {
-    visibleMenus = MENUS.filter(function (m) {
-      if (document.getElementById('hideNoImage').checked && !m.image) return false;
-      if (document.getElementById('hideDuplicate').checked && m.duplicate) return false;
-      return query === '' || m.d.indexOf(query) !== -1;
-    });
-    var dir = sortOrder === 'desc' ? -1 : 1;
-    visibleMenus.sort(function (a, b) {
-      return dir * (parseInt(a.d, 10) - parseInt(b.d, 10)) || dir * (a.saletype - b.saletype);
-    });
-  }
+  var menuType = setMenuType(params.get('type') || 'C');
+  var backParams = new URLSearchParams({ type: menuType });
+  if (params.get('parentOrigin')) backParams.set('parentOrigin', params.get('parentOrigin'));
+  var backUrl = 'list.html?' + backParams.toString();
+  document.getElementById('back').href = backUrl;
 
-  function totalPages() {
-    return Math.max(1, Math.ceil(visibleMenus.length / PAGE_SIZE));
-  }
+  var seq = params.get('seq');
+  var menu = MENUS.filter(function (m) {
+    return m.d === params.get('d') && String(m.saletype) === params.get('saletype') &&
+      (seq === null || String(m.seq) === seq);
+  })[0];
 
-  function openDetail(m) {
-    // Redirect in the same page (keeps the iframe); parentOrigin is carried over to the detail page.
-    var query = new URLSearchParams({ d: m.d, saletype: m.saletype });
-    if (m.seq) query.set('seq', m.seq);
-    if (params.get('parentOrigin')) query.set('parentOrigin', params.get('parentOrigin'));
-    location.href = 'detail.html?' + query.toString();
-  }
-
-  function renderCard(m) {
-    var d = document.createElement('div');
-    d.className = 'card';
-    d.innerHTML = (m.image
-                    ? '<img alt="' + m.image + '" src="' + m.image + '" onerror="this.remove()">'
-                    : '') +
-                  '<div class="file">' + (m.image || 'noimage ' + m.d) + '</div>' +
-                  '<div class="saletype                  ">                  saletype: ' + m.saletype + '</div>' +
-                                    (m.duplicate
-                                      ? '<div class="dup" title="' + m.duplicateOf.join(', ') + '">d-' + m.duplicateOf.join(', ') + '</div>'
-                                      : '');
-    d.onclick = function () { openDetail(m); };
-    return d;
-  }
-
-  function goToPage(page) {
-    currentPage = Math.min(Math.max(1, page), totalPages());
-    renderPage();
-    window.scrollTo(0, 0);
-  }
-
-  function makeButton(text, disabled, onClick) {
-    var b = document.createElement('button');
-    b.textContent = text;
-    b.disabled = disabled;
-    b.onclick = onClick;
-    return b;
-  }
-
-  function renderPage() {
-    var total = totalPages();
-    currentPage = Math.min(currentPage, total);
-    var start = (currentPage - 1) * PAGE_SIZE;
-
-    var grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    visibleMenus.slice(start, start + PAGE_SIZE).forEach(function (m) {
-      grid.appendChild(renderCard(m));
-    });
-    document.getElementById('empty').hidden = visibleMenus.length > 0;
-    document.getElementById('count').textContent = visibleMenus.length + ' menu';
-
-    var pager = document.getElementById('pager');
-    pager.innerHTML = '';
-    var pageInput = document.createElement('input');
-    pageInput.type = 'number';
-    pageInput.min = 1;
-    pageInput.max = total;
-    pageInput.value = currentPage;
-    pageInput.onkeydown = function (e) {
-      if (e.key === 'Enter') goToPage(parseInt(pageInput.value, 10) || 1);
+  if (!menu) {
+    document.getElementById('error').textContent = 'Menu not found: d=' + params.get('d') + ', saletype=' + params.get('saletype');
+    document.getElementById('error').hidden = false;
+    document.getElementById('submitBtn').hidden = true;
+  } else {
+    document.getElementById('title').textContent = 'Menu ' + menu.d;
+    document.getElementById('img').hidden = !menu.image;
+    if (menu.image) {
+      document.getElementById('img').src = menu.image;
+      document.getElementById('img').alt = menu.image;
+    }
+    document.getElementById('imageName').textContent = menu.image || 'noimage';
+    document.getElementById('saletype').textContent = 'saletype: ' + menu.saletype;
+    document.getElementById('submitBtn').onclick = function () {
+      window.parent.postMessage({ image: menu.image, d: menu.d, saletype: menu.saletype }, parentOrigin);
     };
-    var go = makeButton('Đi', false, function () { goToPage(parseInt(pageInput.value, 10) || 1); });
-
-    pager.appendChild(makeButton('|< First', currentPage <= 1, function () { goToPage(1); }));
-    pager.appendChild(makeButton('< Trước', currentPage <= 1, function () { goToPage(currentPage - 1); }));
-    pager.appendChild(document.createTextNode('Trang '));
-    pager.appendChild(pageInput);
-    pager.appendChild(document.createTextNode(' / ' + total + ' '));
-    pager.appendChild(go);
-    pager.appendChild(makeButton('Sau >', currentPage >= total, function () { goToPage(currentPage + 1); }));
-    pager.appendChild(makeButton('Last >|', currentPage >= total, function () { goToPage(total); }));
+    document.getElementById('submitBtn').hidden = window.self === window.top;
   }
-
-  document.getElementById('search').oninput = function () {
-    query = this.value.trim();
-    applyFilterAndSort();
-    currentPage = 1;
-    renderPage();
-  };
-  document.getElementById('sort').onchange = function () {
-    sortOrder = this.value;
-    applyFilterAndSort();
-    currentPage = 1;
-    renderPage();
-  };
-
-  ['hideNoImage', 'hideDuplicate'].forEach(function (id) {
-    document.getElementById(id).onchange = function () {
-      applyFilterAndSort();
-      currentPage = 1;
-      renderPage();
-    };
-  });
-
-  applyFilterAndSort();
-  renderPage();
 </script>
 </body>
 </html>
