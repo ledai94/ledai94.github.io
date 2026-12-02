@@ -25,7 +25,10 @@
   var parentOrigin = params.get('parentOrigin') ||
     (location.ancestorOrigins && location.ancestorOrigins[0]) || '*';
 
-  var backUrl = 'list.html' + (params.get('parentOrigin') ? '?parentOrigin=' + encodeURIComponent(params.get('parentOrigin')) : '');
+  var menuType = setMenuType(params.get('type') || 'C');
+  var backParams = new URLSearchParams({ type: menuType });
+  if (params.get('parentOrigin')) backParams.set('parentOrigin', params.get('parentOrigin'));
+  var backUrl = 'list.html?' + backParams.toString();
   document.getElementById('back').href = backUrl;
 
   var seq = params.get('seq');
