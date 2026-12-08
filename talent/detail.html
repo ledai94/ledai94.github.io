@@ -51,7 +51,7 @@
     document.getElementById('imageName').textContent = menu.image || 'noimage';
     document.getElementById('saletype').textContent = 'saletype: ' + menu.saletype;
     document.getElementById('submitBtn').onclick = function () {
-      window.parent.postMessage({ image: menu.image, d: menu.d, saletype: menu.saletype }, parentOrigin);
+      window.parent.postMessage({ imagePath: menu.image, d: menu.d, saletype: menu.saletype }, parentOrigin);
     };
     document.getElementById('submitBtn').hidden = window.self === window.top;
   }
