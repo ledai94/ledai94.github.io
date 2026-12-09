@@ -2673,6 +2673,7 @@ var MENU_ROWS_BY_TYPE = {
     ['9991', 2, 'F_TentuyuTO.png'],
     ['1210', 1, 'UnagiPlate.png'],
     ['1220', 1, 'UnagiLPlate.png'],
+    ['432', 1, '432.png'],
   ],
 };
 
